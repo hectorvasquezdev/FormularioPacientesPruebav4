@@ -1,5 +1,7 @@
+import { ToastContainer } from 'react-toastify';
 import PacientesForms from "./components/PacientesForms"
 import PacientesList from "./components/PacientesList"
+import "react-toastify/dist/ReactToastify.css"
 
 function App() {
 
@@ -18,6 +20,8 @@ function App() {
 
       </div>
     </div>
+
+    <ToastContainer/>
   </>
 )
 }

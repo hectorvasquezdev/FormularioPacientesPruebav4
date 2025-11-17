@@ -2,20 +2,54 @@
 
 import { useForm } from 'react-hook-form'
 import Error from './Error'
+import { toast } from 'react-toastify';
 import type { DraftPatient } from '../types';
 import { usePatientStore } from '../store';
+import { useEffect } from 'react';
 
 export default function PatientForm() {
 
     const addPatient = usePatientStore(state => state.addPatient)
-    const { register, handleSubmit, formState: { errors } } = useForm<DraftPatient>()
+    const activeId = usePatientStore(state => state.activeId)
+    const patients = usePatientStore(state => state.patients)
+    const updatePatient = usePatientStore(state => state.updatePatient)
+
+
+
+    const { register, handleSubmit, setValue, formState: { errors }, reset } = useForm<DraftPatient>()
+    
+    // retorno de valores cuando lo colocamos en editar 
+    useEffect(()=>{
+        if(activeId){
+            const activePatient = patients.filter( patient => patient.id === activeId)[0]
+            console.log(activePatient);
+            setValue ('name', activePatient.name)
+            setValue ('caretaker', activePatient.caretaker)
+            setValue ('date', activePatient.date)
+            setValue ('email', activePatient.email)
+            setValue ('symptoms', activePatient.symptoms)
+            
+        }
+    }, [activeId])
+    
+
+    // toast desing 
     const registerPatient = (data: DraftPatient) => {
-        addPatient(data); // jala la informacion del store 
+        if (activeId){
+            updatePatient(data)
+            toast('PACIENTE actualizado CORRECTAMENTE', {
+                type: 'success'
+            })
+        } else {
+             addPatient(data)
+             toast.success('PACIENTE REGISTRADO CORRECTAMENTE')
+        }
+        reset()
     }
 
     return (
         <div className="md:w-1/2 lg:w-2/5 mx-5">
-            <h2 className="font-black text-3xl text-center">Seguimiento Pacientes</h2>
+            <h2 className="font-black text-3xl text-center">Seguimiento Pacientes </h2>
 
             <p className="text-lg mt-5 text-center mb-10">
                 Añade Pacientes y {''}
